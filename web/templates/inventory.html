@@ -1,0 +1,199 @@
+﻿{% extends "_base.html" %}
+{% set title = "在庫" %}
+
+{% block content %}
+
+<style>
+.view-tabs{
+  margin:12px 0 16px;
+}
+.view-tabs a,
+.view-tabs span.active{
+  display:inline-block;
+  margin-right:8px;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  border-radius:4px;
+}
+.view-tabs span.active{
+  background:#dbeafe;
+  border-color:#4f81bd;
+  font-weight:bold;
+}
+.kpi-box{
+  display:inline-block;
+  min-width:220px;
+  margin:0 12px 12px 0;
+  padding:12px 16px;
+  border:1px solid #ccc;
+  background:#fafafa;
+  border-radius:6px;
+  vertical-align:top;
+}
+.num{
+  text-align:right;
+}
+</style>
+
+<div class="toolbar">
+  <a href="javascript:history.back()">戻る</a>
+</div>
+
+<div class="view-tabs">
+
+  {% if view != 'dashboard' %}
+    <a href="/inventory?view=dashboard">在庫ダッシュボード</a>
+  {% endif %}
+
+  {% if view != 'summary' %}
+    <a href="/inventory?view=summary">サマリー</a>
+  {% endif %}
+
+  {% if view != 'detail' %}
+    <a href="/inventory?view=detail">明細</a>
+  {% endif %}
+
+</div>
+
+{% if view == "dashboard" %}
+
+<h2>在庫ダッシュボード</h2>
+
+<div class="kpi-box">
+  <div>全部品在庫金額</div>
+  <div><b>{{ "{:,}".format(total_value|int) }}</b></div>
+</div>
+
+<div class="kpi-box">
+  <div>全部品在庫数量</div>
+  <div><b>{{ "{:,}".format(total_qty|int) }}</b></div>
+</div>
+
+<div class="kpi-box">
+  <div>在庫部品点数</div>
+  <div><b>{{ "{:,}".format(part_count|int) }}</b></div>
+</div>
+
+<div class="kpi-box">
+  <div>滞留在庫金額</div>
+  <div><b>{{ "{:,}".format(stagnant_total_value|int) }}</b></div>
+</div>
+
+<h3>在庫金額 上位5部品</h3>
+
+<table>
+<tr>
+  <th>部品</th>
+  <th>名称</th>
+  <th>在庫数量</th>
+  <th>在庫金額</th>
+</tr>
+{% for r in top_rows %}
+<tr>
+  <td>{{ r.part_id }}</td>
+  <td>{{ r.part_name }}</td>
+  <td class="num">{{ "{:,}".format(r.stock_qty|int) }}</td>
+  <td class="num">{{ "{:,}".format(r.stock_value|int) }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h3>滞留在庫一覧（{{ stagnant_days }}日以上）</h3>
+
+<table>
+<tr>
+  <th>部品</th>
+  <th>名称</th>
+  <th>在庫数量</th>
+  <th>在庫金額</th>
+  <th>最終入荷日</th>
+</tr>
+{% for r in stagnant_rows %}
+<tr>
+  <td>{{ r.part_id }}</td>
+  <td>{{ r.part_name }}</td>
+  <td class="num">{{ "{:,}".format(r.stock_qty|int) }}</td>
+  <td class="num">{{ "{:,}".format(r.stock_value|int) }}</td>
+  <td>{{ r.last_receipt_date if r.last_receipt_date else "-" }}</td>
+</tr>
+{% endfor %}
+</table>
+
+{% elif view == "summary" %}
+
+<h2>部品別サマリー</h2>
+
+<div style="margin-bottom:12px;">
+  全部品在庫金額合計: <b>{{ "{:,}".format(total_value|int) }}</b>
+</div>
+
+<div style="margin-bottom:12px;">
+  並び替え:
+  <a href="/inventory?view=summary&sort=value" class="btn {% if sort == 'value' %}active{% endif %}">在庫金額順</a>
+  <a href="/inventory?view=summary&sort=qty" class="btn {% if sort == 'qty' %}active{% endif %}">在庫数量順</a>
+  <a href="/inventory?view=summary&sort=part" class="btn {% if sort == 'part' %}active{% endif %}">部品コード順</a>
+</div>
+
+<table>
+<tr>
+  <th>部品</th>
+  <th>名称</th>
+  <th>在庫数量</th>
+  <th>在庫金額</th>
+</tr>
+{% for r in summary_rows %}
+<tr>
+  <td>{{ r.part_id }}</td>
+  <td>{{ r.part_name }}</td>
+  <td class="num">{{ "{:,}".format(r.stock_qty|int) }}</td>
+  <td class="num">{{ "{:,}".format(r.stock_value|int) }}</td>
+</tr>
+{% endfor %}
+</table>
+
+{% elif view == "detail" %}
+
+<h2>ロット別明細</h2>
+
+<div style="margin-bottom:12px;">
+  全部品在庫金額合計: <b>{{ "{:,}".format(total_value|int) }}</b>
+</div>
+
+<table>
+<tr>
+  <th>部品</th>
+  <th>名称</th>
+  <th>ロット</th>
+  <th>推奨</th>
+  <th>在庫数量</th>
+  <th>単価</th>
+  <th>在庫金額</th>
+</tr>
+{% for r in lot_rows %}
+<tr>
+  <td>{{ r.part_id }}</td>
+  <td>{{ r.part_name }}</td>
+  <td>{{ r.lot_no }}</td>
+  <td>{% if r.recommend == 1 %}★{% else %}-{% endif %}</td>
+  <td class="num">{{ "{:,}".format(r.stock_qty|int) }}</td>
+  <td class="num">{{ "{:,}".format(r.unit_price|int) }}</td>
+  <td class="num">{{ "{:,}".format(r.stock_value|int) }}</td>
+</tr>
+{% endfor %}
+</table>
+
+{% endif %}
+
+{% endblock %}
+
+
+
+
+
+
+
+
+

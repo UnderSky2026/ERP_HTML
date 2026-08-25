@@ -1,0 +1,50 @@
+﻿{% extends "_base.html" %}
+{% set title = "使用履歴" %}
+
+{% block content %}
+
+<div class="toolbar">
+  <a href="/">戻る</a>
+</div>
+
+<div style="margin-bottom:12px;">
+  履歴は WIP、状態は DONE として表示します。<br>
+  WIP は後で正式定義で表示させます。
+</div>
+
+<table>
+  <tr>
+    <th>ID</th>
+    <th>使用日時</th>
+    <th>試作番号</th>
+    <th>製品区分</th>
+    <th>設計番号</th>
+    <th>部品ID</th>
+    <th>ロット番号</th>
+    <th class="num">使用数</th>
+    <th>状態</th>
+    <th>備考</th>
+  </tr>
+
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.id }}</td>
+    <td>{{ r.used_at }}</td>
+    <td><a href="/trace/{{ r.prototype_no }}">{{ r.prototype_no }}</a></td>
+    <td>{{ r.product_type }}</td>
+    <td>{{ r.serial_no if r.serial_no else "-" }}</td>
+    <td>{{ r.part_id }}</td>
+    <td>{{ r.lot_no }}</td>
+    <td class="num">{{ r.qty }}</td>
+    <td>DONE</td>
+    <td>{{ r.note if r.note else "" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+
+
+{% endblock %}
+
+
+

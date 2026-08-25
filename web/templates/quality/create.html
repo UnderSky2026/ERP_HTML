@@ -1,0 +1,137 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>検査登録</title>
+
+<style>
+body{
+font-family:sans-serif;
+margin:24px;
+background:#f7f7f7;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:#fff;
+border:1px solid #ddd;
+padding:24px;
+}
+
+.form-row{
+margin-bottom:16px;
+}
+
+label{
+display:block;
+margin-bottom:6px;
+font-weight:bold;
+}
+
+input{
+padding:10px;
+border:1px solid #bbb;
+width:100%;
+}
+
+textarea{
+padding:10px;
+border:1px solid #bbb;
+width:100%;
+}
+
+.actions{
+margin-top:16px;
+}
+
+a.button{
+padding:6px 12px;
+border:1px solid #888;
+background:#eee;
+text-decoration:none;
+margin-right:6px;
+}
+
+button{
+padding:6px 12px;
+border:1px solid #888;
+background:#dfefff;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>検査登録</h1>
+
+<form method="post">
+
+<div class="form-row">
+<label>試作番号</label>
+<input name="prototype_no">
+</div>
+
+<div class="form-row">
+<label>シリアル番号</label>
+<input name="serial_no">
+</div>
+
+<div class="form-row">
+<label>検査種類</label>
+<input name="inspection_type">
+</div>
+
+<div class="form-row">
+<label>結果</label>
+<input name="result">
+</div>
+
+<div class="form-row">
+<label>測定値</label>
+<input name="measured_value">
+</div>
+
+<div class="form-row">
+<label>判定</label>
+<input name="judge">
+</div>
+
+<div class="form-row">
+<label>検査員</label>
+<input name="inspector">
+</div>
+
+<div class="form-row">
+<label>メモ</label>
+<textarea name="note"></textarea>
+</div>
+
+<div class="actions">
+
+<button type="submit">
+登録
+</button>
+
+<a class="button" href="/quality/history">
+検査履歴
+</a>
+
+<a class="button" href="/">
+TOP
+</a>
+
+<a class="button" href="javascript:history.back()">
+戻る
+</a>
+
+</div>
+
+</form>
+
+</div>
+
+</body>
+</html>

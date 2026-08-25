@@ -1,0 +1,112 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "管理メニュー / 環境設定" %}
+
+{% block content %}
+
+<style>
+.box{
+  border:1px solid #ddd;
+  background:#fafafa;
+  padding:16px;
+  margin-bottom:20px;
+  max-width:820px;
+}
+
+.section-title{
+  margin:0 0 14px 0;
+}
+
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+  gap:10px;
+  margin-top:12px;
+}
+
+.menu-btn{
+  display:block;
+  padding:10px 12px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  border-radius:4px;
+}
+
+.menu-btn:hover{
+  background:#e0e0e0;
+}
+
+table{
+  border-collapse:collapse;
+}
+
+td{
+  padding:8px;
+  vertical-align:middle;
+}
+
+select{
+  padding:6px 8px;
+  min-width:220px;
+}
+
+button{
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  cursor:pointer;
+  border-radius:4px;
+}
+
+button:hover{
+  background:#e0e0e0;
+}
+</style>
+
+<div class="toolbar">
+  <a href="javascript:history.back()">戻る</a>
+  <a href="/master">一覧</a>
+</div>
+
+<div class="box">
+  <h2 class="section-title">管理メニュー</h2>
+
+  <div class="menu-grid">
+    <a class="menu-btn" href="/master">マスタ一覧</a>
+    <a class="menu-btn" href="/master/parts">部品マスタ</a>
+    <a class="menu-btn" href="/master/suppliers">仕入先マスタ</a>
+    <a class="menu-btn" href="/model_header/list">モデルヘッダ管理</a>
+    <a class="menu-btn" href="/master/models">モデルマスタ</a>
+    <a class="menu-btn" href="/bom/">BOM管理</a>
+    <a class="menu-btn" href="/po/create">PO作成</a>
+    <a class="menu-btn" href="/po/list">PO一覧</a>
+  </div>
+</div>
+
+<div class="box">
+  <h2 class="section-title">環境設定</h2>
+
+  <form method="post">
+    <table>
+      <tr>
+        <td>フォント</td>
+        <td>
+          <select name="font_family">
+            <option value="Meiryo" {% if font=="Meiryo" %}selected{% endif %}>Meiryo</option>
+            <option value="Noto Sans JP" {% if font=="Noto Sans JP" %}selected{% endif %}>Noto Sans JP</option>
+            <option value="Yu Gothic" {% if font=="Yu Gothic" %}selected{% endif %}>Yu Gothic</option>
+            <option value="Arial" {% if font=="Arial" %}selected{% endif %}>Arial</option>
+          </select>
+        </td>
+      </tr>
+    </table>
+
+    <br>
+
+    <button type="submit">設定保存</button>
+  </form>
+</div>
+
+{% endblock %}

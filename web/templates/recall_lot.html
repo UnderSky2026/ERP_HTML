@@ -1,0 +1,178 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "ロット追跡" %}
+
+{% block content %}
+
+<style>
+.searchbox{
+  border:1px solid #ddd;
+  padding:15px;
+  background:#fafafa;
+}
+
+.toolbar{
+  margin-bottom:12px;
+}
+
+.toolbar a{
+  display:inline-block;
+  margin-right:8px;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  border-radius:4px;
+}
+
+.toolbar a:hover{
+  background:#e0e0e0;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:150px 1fr 150px 1fr;
+  gap:10px;
+  align-items:center;
+}
+
+.grid input{
+  padding:6px;
+  border:1px solid #bbb;
+  width:100%;
+  font-size: {{ ui.get('font_size_input', 16) }}px;
+  box-sizing:border-box;
+}
+
+.summary{
+  margin-top:15px;
+  padding:10px;
+  background:#fafafa;
+  border:1px solid #ddd;
+}
+
+table{
+  margin-top:15px;
+  width:100%;
+  border-collapse:collapse;
+  font-size: {{ ui.get('font_size_table', 13) }}px;
+}
+
+th, td{
+  border:1px solid #ccc;
+  padding:6px;
+}
+
+th{
+  background:#eee;
+}
+
+.serial-link{
+  color:#0066cc;
+  text-decoration:none;
+}
+
+.serial-link:hover{
+  text-decoration:underline;
+}
+
+.empty{
+  margin-top:10px;
+  padding:10px;
+  border:1px solid #ddd;
+  background:#fffbe6;
+}
+
+.actions{
+  margin-top:12px;
+}
+
+.btn{
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  cursor:pointer;
+  border-radius:4px;
+}
+
+.btn:hover{
+  background:#e0e0e0;
+}
+</style>
+
+<div class="toolbar">
+  <a href="javascript:history.back()">戻る</a>
+</div>
+
+<div class="searchbox">
+  <form method="get">
+    <div class="grid">
+      <div>ロット</div>
+      <input name="lot_no" value="{{ lot_no }}">
+
+      <div>シリアル</div>
+      <input name="serial_no" value="{{ serial_no }}">
+
+      <div>試作番号</div>
+      <input name="prototype_no" value="{{ prototype_no }}">
+
+      <div>部品</div>
+      <input name="part_id" value="{{ part_id }}">
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">検索</button>
+    </div>
+  </form>
+</div>
+
+{% if lot_no or serial_no or prototype_no or part_id %}
+
+<div class="summary">
+  検索件数 <b>{{ rows|length }}</b>
+</div>
+
+{% if rows %}
+
+<table>
+  <tr>
+    <th>シリアル</th>
+    <th>試作番号</th>
+    <th>製品種別</th>
+    <th>部品</th>
+    <th>ロット</th>
+    <th>数量</th>
+    <th>使用日</th>
+  </tr>
+
+  {% for r in rows %}
+  <tr>
+    <td>
+      <a class="serial-link" href="/serial/search?serial_no={{ r['serial_no'] }}">
+        {{ r["serial_no"] }}
+      </a>
+    </td>
+    <td>{{ r["prototype_no"] }}</td>
+    <td>{{ r["product_type"] }}</td>
+    <td>{{ r["part_id"] }}</td>
+    <td>{{ r["lot_no"] }}</td>
+    <td>{{ r["qty"] }}</td>
+    <td>{{ r["used_at"] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% else %}
+
+<div class="empty">
+  該当データなし
+</div>
+
+{% endif %}
+{% endif %}
+
+{% endblock %}

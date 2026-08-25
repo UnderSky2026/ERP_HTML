@@ -1,0 +1,112 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>試作使用部品</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+margin:24px;
+background:#f7f7f7;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:#fff;
+border:1px solid #ddd;
+padding:24px;
+}
+
+.actions{
+margin-bottom:16px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:8px;
+text-align:left;
+}
+
+th{
+background:#eee;
+}
+
+a.button{
+padding:6px 12px;
+border:1px solid #888;
+background:#eee;
+text-decoration:none;
+margin-right:6px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>試作使用部品</h1>
+
+<div class="actions">
+
+<a class="button" href="/prototype/list">
+一覧
+</a>
+
+<a class="button" href="/brazing/history?prototype={{prototype}}">
+ろう付け履歴
+</a>
+
+<a class="button" href="/brazing/create?prototype={{prototype}}">
+ろう付け登録
+</a>
+
+<a class="button" href="/">
+TOP
+</a>
+
+<a class="button" href="javascript:history.back()">
+戻る
+</a>
+
+</div>
+
+<p>
+試作番号 : {{prototype}}
+</p>
+
+<table>
+
+<tr>
+<th>部品</th>
+<th>ロット</th>
+<th>数量</th>
+<th>使用日時</th>
+</tr>
+
+{% for r in rows %}
+
+<tr>
+<td>{{r.part_id}}</td>
+<td>{{r.lot_no}}</td>
+<td>{{r.qty}}</td>
+<td>{{r.used_at}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</body>
+</html>

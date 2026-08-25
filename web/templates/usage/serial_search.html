@@ -1,0 +1,306 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <title>シリアル検索</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 24px;
+            background: #f7f7f7;
+            color: #222;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 24px;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .top-links {
+            margin-bottom: 16px;
+        }
+        .top-links a {
+            margin-right: 12px;
+        }
+        .box {
+            border: 1px solid #ddd;
+            background: #fafafa;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .form-row {
+            margin-bottom: 16px;
+            position: relative;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        input, button {
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #bbb;
+            background: #fff;
+            font-size: 14px;
+        }
+        input {
+            width: 320px;
+            max-width: 100%;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border: 1px solid #888;
+            background: #eee;
+            color: #222;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .btn-primary {
+            border: 1px solid #7aa7d9;
+            background: #dfefff;
+        }
+        .actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            font-size: 14px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #efefef;
+        }
+        .empty {
+            padding: 16px;
+            border: 1px solid #ddd;
+            background: #fafafa;
+        }
+        .muted {
+            color: #666;
+            font-size: 13px;
+        }
+        .suggest-box {
+            width: 320px;
+            max-width: 100%;
+            border: 1px solid #bbb;
+            border-top: none;
+            background: #fff;
+            display: none;
+            position: absolute;
+            z-index: 1000;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        .suggest-item {
+            padding: 10px;
+            cursor: pointer;
+            border-top: 1px solid #eee;
+        }
+        .suggest-item:first-child {
+            border-top: none;
+        }
+        .suggest-item:hover,
+        .suggest-item.active {
+            background: #dfefff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="top-links">
+            
+            <a href="/dashboard">ダッシュボード</a>
+            <a href="/usage/history">使用履歴</a>
+        </div>
+
+        <h1>シリアル検索</h1>
+
+        <div class="box">
+            <form method="get" action="/serial/search" autocomplete="off">
+                <div class="form-row">
+                    <label for="serial_no">シリアル番号</label>
+                    <input
+                        type="text"
+                        id="serial_no"
+                        name="serial_no"
+                        value="{{ serial_no or '' }}"
+                        placeholder="例: AMP-0001"
+                    >
+                    <div id="suggest_box" class="suggest-box"></div>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">検索</button>
+                    <button type="button" class="btn" onclick="if (history.length > 1) { history.back(); } else { location.href='/' }">戻る</button>
+                </div>
+            </form>
+            <div class="muted" style="margin-top:8px;">
+                入力すると候補表示 / 検索は完全一致
+            </div>
+        </div>
+
+        {% if serial_no %}
+            {% if rows and rows|length > 0 %}
+
+            <div class="box">
+                <div><strong>検索シリアル:</strong> {{ serial_no }}</div>
+                <div><strong>試作番号:</strong> {{ rows[0].prototype_no or "" }}</div>
+                <div><strong>製品種類:</strong> {{ rows[0].product_type or "" }}</div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>部品ID</th>
+                        <th>ロット番号</th>
+                        <th>使用数</th>
+                        <th>PO番号</th>
+                        <th>仕入先</th>
+                        <th>入荷日</th>
+                        <th>使用日時</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td>{{ r.part_id or "" }}</td>
+                        <td>{{ r.lot_no or "" }}</td>
+                        <td>{{ r.qty or "" }}</td>
+                        <td>{{ r.po_no or "" }}</td>
+                        <td>{{ r.supplier_name or "" }}</td>
+                        <td>{{ r.receipt_date or "" }}</td>
+                        <td>{{ r.used_at or "" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="actions">
+                <a href="/trace/{{ rows[0].prototype_no }}" class="btn">試作トレースを見る</a>
+            </div>
+
+            {% else %}
+            <div class="empty">
+                該当データがありません。
+            </div>
+            {% endif %}
+        {% endif %}
+
+    </div>
+
+    <script>
+        const input = document.getElementById("serial_no");
+        const box = document.getElementById("suggest_box");
+        let activeIndex = -1;
+        let currentItems = [];
+
+        function hideSuggest() {
+            box.style.display = "none";
+            box.innerHTML = "";
+            activeIndex = -1;
+            currentItems = [];
+        }
+
+        function renderSuggest(items) {
+            currentItems = items;
+            activeIndex = -1;
+            box.innerHTML = "";
+
+            if (!items || items.length === 0) {
+                hideSuggest();
+                return;
+            }
+
+            items.forEach((value) => {
+                const div = document.createElement("div");
+                div.className = "suggest-item";
+                div.textContent = value;
+
+                div.addEventListener("mousedown", (e) => {
+                    e.preventDefault();
+                    input.value = value;
+                    hideSuggest();
+                });
+
+                box.appendChild(div);
+            });
+
+            box.style.display = "block";
+        }
+
+        async function fetchSuggest(q) {
+            if (!q || q.trim().length < 1) {
+                hideSuggest();
+                return;
+            }
+
+            try {
+                const res = await fetch("/serial/api/suggest?q=" + encodeURIComponent(q));
+                const data = await res.json();
+                renderSuggest(data.items || []);
+            } catch (e) {
+                hideSuggest();
+            }
+        }
+
+        input.addEventListener("input", () => {
+            fetchSuggest(input.value);
+        });
+
+        input.addEventListener("keydown", (e) => {
+            const items = box.querySelectorAll(".suggest-item");
+
+            if (box.style.display !== "block" || items.length === 0) {
+                return;
+            }
+
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                activeIndex = (activeIndex + 1) % items.length;
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                activeIndex = (activeIndex - 1 + items.length) % items.length;
+            } else if (e.key === "Enter") {
+                if (activeIndex >= 0 && activeIndex < currentItems.length) {
+                    e.preventDefault();
+                    input.value = currentItems[activeIndex];
+                    hideSuggest();
+                }
+                return;
+            } else if (e.key === "Escape") {
+                hideSuggest();
+                return;
+            } else {
+                return;
+            }
+
+            items.forEach((item, index) => {
+                item.classList.toggle("active", index === activeIndex);
+            });
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!box.contains(e.target) && e.target !== input) {
+                hideSuggest();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>試作一覧</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .btn { padding: 6px 12px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; display: inline-block; }
+        .btn-secondary { background-color: #6c757d; }
+        .btn-sm { padding: 4px 8px; font-size: 0.9em; }
+        .nav-bar { margin-bottom: 15px; display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+    <h2>試作一覧</h2>
+    <div class="nav-bar">
+        <a href="/" class="btn btn-secondary">🏠 トップメニューに戻る</a>
+        <a href="/prototype/create" class="btn">＋ 新規試作登録</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>試作番号</th>
+                <th>機種・モデル</th>
+                <th>シリアル番号</th>
+                <th>登録日時</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in prototypes %}
+            <tr>
+                <td>{{ row.prototype_no }}</td>
+                <td>{{ row.product_type }}</td>
+                <td>{{ row.serial_no or '-' }}</td>
+                <td>{{ row.created_at }}</td>
+                <td>
+                    <a href="/prototype/view?prototype_no={{ row.prototype_no }}" class="btn btn-sm">使用部品確認</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">登録されている試作機はありません。</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

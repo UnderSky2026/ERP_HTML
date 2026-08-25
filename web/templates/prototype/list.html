@@ -1,0 +1,129 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>試作一覧</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+margin:24px;
+background:#f7f7f7;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:#fff;
+border:1px solid #ddd;
+padding:24px;
+}
+
+.actions{
+margin-bottom:16px;
+}
+
+a.button{
+padding:6px 12px;
+border:1px solid #888;
+background:#eee;
+text-decoration:none;
+margin-right:6px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:8px;
+text-align:left;
+}
+
+th{
+background:#eee;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>試作一覧</h1>
+
+<div class="actions">
+
+<a class="button" href="/prototype/create">
+＋試作作成
+</a>
+
+<a class="button" href="/serial/search">
+Serial検索
+</a>
+
+<a class="button" href="/">
+TOP
+</a>
+
+<a class="button" href="javascript:history.back()">
+戻る
+</a>
+
+</div>
+
+<table>
+
+<tr>
+<th>試作番号</th>
+<th>製品種別</th>
+<th>シリアル</th>
+<th>モデル</th>
+<th>作成日時</th>
+<th>操作</th>
+</tr>
+
+{% for r in rows %}
+
+<tr>
+
+<td>{{r.prototype_no}}</td>
+<td>{{r.product_type}}</td>
+<td>{{r.serial_no}}</td>
+<td>{{r.model_id}}</td>
+<td>{{r.created_at}}</td>
+
+<td>
+
+<a href="/prototype/view?prototype={{r.prototype_no}}">
+使用部品
+</a>
+
+|
+
+<a href="/brazing/history?prototype={{r.prototype_no}}">
+ろう付け履歴
+</a>
+
+|
+
+<a href="/brazing/create?prototype={{r.prototype_no}}">
+ろう付け登録
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</body>
+</html>

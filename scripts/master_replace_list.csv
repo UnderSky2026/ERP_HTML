@@ -1,0 +1,5 @@
+Step,ScriptName,TargetFile,Dependency,Remarks
+1,replace_inventory.ps1,web\inventory.py,True,Inventory の置換（順序依存）
+2,replace_usage.ps1,web\usage.py,False,Usage の置換
+3,replace_po.ps1,web\po.py,False,PO の置換
+4,replace_others.ps1,web\*,False,その他 DB 接続置換

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP メインダッシュボード</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+        }
+        header {
+            background-color: #343a40;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .user-info {
+            font-size: 0.95rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-decoration: none;
+            color: #333;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .card h3 {
+            margin-top: 0;
+            color: #007bff;
+            font-size: 1.25rem;
+        }
+        .card p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+        .highlight-card {
+            border-left: 5px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ERP システム トップページ</h1>
+        <div class="user-info">
+            ログインユーザー: <strong>{{ user_name if user_name else '管理者' }}</strong> | 
+            <a href="/auth/logout" style="color: #ffc107; text-decoration: none;">ログアウト</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>メインメニュー</h2>
+        <div class="menu-grid">
+            
+            <!-- 試作管理 -->
+            <a href="/prototype/list" class="card highlight-card">
+                <h3>🛠️ 試作管理</h3>
+                <p>試作機の一覧参照、新規登録、使用部品の確認を行います。</p>
+            </a>
+
+            <!-- 発注管理 (PO) -->
+            <a href="/po/list" class="card">
+                <h3>📦 発注管理 (PO)</h3>
+                <p>発注情報の一覧参照、新規作成、納期更新を行います。</p>
+            </a>
+
+            <!-- 在庫管理 -->
+            <a href="/inventory/list" class="card">
+                <h3>🏭 在庫管理</h3>
+                <p>品番・ロット別の受入在庫および棚卸データの参照を行います。</p>
+            </a>
+
+            <!-- 研究データ管理 -->
+            <a href="/research/history" class="card">
+                <h3>🔬 研究データ管理</h3>
+                <p>各種実験・研究パラメータの登録・履歴確認を行います。</p>
+            </a>
+
+            <!-- 品質管理 -->
+            <a href="/quality/history" class="card">
+                <h3>🔍 品質管理</h3>
+                <p>検査履歴の確認および新規検査データの登録を行います。</p>
+            </a>
+
+        </div>
+    </div>
+
+</body>
+</html>

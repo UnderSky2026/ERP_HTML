@@ -1,0 +1,138 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>不良解析登録</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+margin:24px;
+background:#f7f7f7;
+}
+
+.container{
+max-width:800px;
+margin:auto;
+background:#fff;
+border:1px solid #ddd;
+padding:24px;
+}
+
+.form-row{
+margin-bottom:14px;
+}
+
+label{
+display:block;
+margin-bottom:6px;
+font-weight:bold;
+}
+
+input,textarea{
+width:100%;
+padding:8px;
+border:1px solid #bbb;
+}
+
+.actions{
+margin-top:16px;
+}
+
+a.button{
+padding:6px 12px;
+border:1px solid #888;
+background:#eee;
+text-decoration:none;
+margin-right:6px;
+}
+
+button{
+padding:6px 12px;
+border:1px solid #888;
+background:#dfefff;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>不良解析登録</h1>
+
+<form method="post">
+
+<div class="form-row">
+<label>試作番号</label>
+<input name="prototype_no">
+</div>
+
+<div class="form-row">
+<label>シリアル番号</label>
+<input name="serial_no">
+</div>
+
+<div class="form-row">
+<label>不良種類</label>
+<input name="failure_type">
+</div>
+
+<div class="form-row">
+<label>症状</label>
+<textarea name="symptom"></textarea>
+</div>
+
+<div class="form-row">
+<label>原因解析</label>
+<textarea name="cause_analysis"></textarea>
+</div>
+
+<div class="form-row">
+<label>対策</label>
+<textarea name="action_taken"></textarea>
+</div>
+
+<div class="form-row">
+<label>結果</label>
+<input name="result">
+</div>
+
+<div class="form-row">
+<label>解析者</label>
+<input name="analyst">
+</div>
+
+<div class="form-row">
+<label>メモ</label>
+<textarea name="note"></textarea>
+</div>
+
+<div class="actions">
+
+<button type="submit">
+登録
+</button>
+
+<a class="button" href="/failure/history">
+不良履歴
+</a>
+
+<a class="button" href="/">
+TOP
+</a>
+
+<a class="button" href="javascript:history.back()">
+戻る
+</a>
+
+</div>
+
+</form>
+
+</div>
+
+</body>
+</html>

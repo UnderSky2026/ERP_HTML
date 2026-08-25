@@ -1,0 +1,34 @@
+import sqlite3
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DB_PATH = BASE_DIR / "erp.db"
+
+conn = sqlite3.connect(DB_PATH)
+
+conn.execute("""
+CREATE TABLE IF NOT EXISTS t_failure_analysis (
+
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    prototype_no TEXT,
+    serial_no TEXT,
+
+    failure_type TEXT,
+    symptom TEXT,
+    cause_analysis TEXT,
+    action_taken TEXT,
+    result TEXT,
+
+    analyst TEXT,
+    analyzed_at TEXT,
+
+    note TEXT
+
+)
+""")
+
+conn.commit()
+conn.close()
+
+print("failure analysis table created")
