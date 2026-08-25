@@ -1,0 +1,42 @@
+﻿{% extends "_base.html" %}
+{% set title = "入荷履歴" %}
+
+{% block content %}
+
+<h2>入荷履歴</h2>
+
+<table border="1" cellpadding="6">
+<tr>
+<th>ID</th>
+<th>部品</th>
+<th>ロット</th>
+<th>数量</th>
+<th>状態</th>
+<th>操作</th>
+</tr>
+
+{% for r in rows %}
+<tr>
+<td>{{ r.id }}</td>
+<td>{{ r.part_id }}</td>
+<td>{{ r.lot_no }}</td>
+<td>{{ r.qty }}</td>
+<td>{{ r.status }}</td>
+
+<td>
+{% if r.status != 'CLOSED' %}
+<a href="/receipt/close/{{ r.id }}">確定</a>
+{% else %}
+確定済
+{% endif %}
+</td>
+
+</tr>
+{% endfor %}
+
+</table>
+
+
+
+{% endblock %}
+

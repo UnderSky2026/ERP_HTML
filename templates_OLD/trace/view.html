@@ -1,0 +1,153 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Trace View</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+margin:24px;
+}
+
+h2{
+margin-top:32px;
+}
+
+table{
+border-collapse:collapse;
+width:100%;
+margin-top:10px;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:6px 8px;
+}
+
+th{
+background:#f5f5f5;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>TRACE VIEW</h1>
+
+<div>
+
+</div>
+
+
+{% if serial %}
+<h2>基本情報</h2>
+
+<table>
+<tr>
+<th>Serial</th>
+<td>{{ serial }}</td>
+</tr>
+
+<tr>
+<th>Prototype</th>
+<td>{{ prototype.prototype_no if prototype else "" }}</td>
+</tr>
+</table>
+{% endif %}
+
+
+<h2>使用部品</h2>
+
+<table>
+<tr>
+<th>Part</th>
+<th>Lot</th>
+</tr>
+
+{% for r in parts %}
+<tr>
+<td>{{ r.part_id }}</td>
+<td>{{ r.lot_no }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+
+<h2>ろう付け</h2>
+
+<table>
+<tr>
+<th>Process</th>
+<th>Date</th>
+</tr>
+
+{% for r in brazing %}
+<tr>
+<td>{{ r.process }}</td>
+<td>{{ r.date }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+
+<h2>検査</h2>
+
+<table>
+<tr>
+<th>Result</th>
+<th>Date</th>
+</tr>
+
+{% for r in quality %}
+<tr>
+<td>{{ r.result }}</td>
+<td>{{ r.date }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+
+<h2>不良解析</h2>
+
+<table>
+<tr>
+<th>Type</th>
+<th>Detail</th>
+</tr>
+
+{% for r in failure %}
+<tr>
+<td>{{ r.type }}</td>
+<td>{{ r.detail }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+
+<h2>研究</h2>
+
+<table>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+
+{% for r in research %}
+<tr>
+<td>{{ r.item }}</td>
+<td>{{ r.value }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</body>
+</html>

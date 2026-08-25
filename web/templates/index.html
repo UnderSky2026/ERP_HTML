@@ -1,81 +1,131 @@
 ﻿{% extends "_base.html" %}
 
-{% set title = "ERP" %}
+{% set title = "ERP / MES ポータル" %}
 
 {% block content %}
 
 <style>
-.info{
-  margin-bottom:20px;
-  color:#333;
+.header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #eef2f5;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
 }
-
-.section-title{
-  margin-top:24px;
-  margin-bottom:12px;
-  font-size:20px;
-  border-bottom:1px solid #ddd;
-  padding-bottom:6px;
+.header-bar h1 {
+    margin: 0;
+    font-size: 26px;
+    color: #1e293b;
 }
-
-.menu{
-  margin-bottom:8px;
+.user-badge {
+    background: #e2e8f0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    color: #475569;
+    font-weight: 500;
 }
-
-a.button{
-  display:block;
-  padding:10px 12px;
-  border:1px solid #888;
-  background:#eee;
-  text-decoration:none;
-  color:#222;
-  margin-bottom:6px;
+.section-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 28px 0 14px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
+.section-title.erp { color: #2563eb; border-left: 4px solid #2563eb; padding-left: 10px; }
+.section-title.mes { color: #059669; border-left: 4px solid #059669; padding-left: 10px; }
+.section-title.admin { color: #6b21a8; border-left: 4px solid #6b21a8; padding-left: 10px; }
 
-a.button:hover{
-  background:#e0e0e0;
+.grid-menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+a.nav-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.15s ease-in-out;
+    text-align: center;
+}
+a.nav-card:hover {
+    background: #ffffff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+.erp-card:hover { border-color: #2563eb; color: #2563eb; }
+.mes-card:hover { border-color: #059669; color: #059669; }
+.admin-card:hover { border-color: #6b21a8; color: #6b21a8; }
+
+.logout-container {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+a.logout-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.15s;
+}
+a.logout-btn:hover {
+    background: #fee2e2;
 }
 </style>
 
-<h1>ERP</h1>
-
-<div class="info">
-ログイン中: Administrator / admin
+<div class="header-bar">
+    <h1>ERP / MES システム</h1>
+    <div class="user-badge">
+        ログイン中: {{ user_name if user_name else 'Administrator / admin' }}
+    </div>
 </div>
 
-<div class="section-title">ERP</div>
-
-<div class="menu">
-  <a class="button" href="/receipt/create">入荷登録</a>
-  <a class="button" href="/usage/create">ロット使用登録</a>
-  <a class="button" href="/inventory">在庫</a>
-  <a class="button" href="/serial/search">シリアル検索</a>
-  <a class="button" href="/recall/lot">ロット影響調査</a>
-  <a class="button" href="/dashboard">ダッシュボード</a>
+<div class="section-title erp">ERP 業務機能</div>
+<div class="grid-menu">
+    <a class="nav-card erp-card" href="/receipt/create">入荷登録</a>
+    <a class="nav-card erp-card" href="/usage/create">ロット使用登録</a>
+    <a class="nav-card erp-card" href="/inventory">在庫一覧</a>
+    <a class="nav-card erp-card" href="/serial/search">シリアル検索</a>
+    <a class="nav-card erp-card" href="/recall/lot">ロット影響調査</a>
+    <a class="nav-card erp-card" href="/dashboard">ダッシュボード</a>
 </div>
 
-<div class="section-title">MES</div>
-
-<div class="menu">
-  <a class="button" href="/prototype/list">試作一覧</a>
-  <a class="button" href="/brazing/history">ろう付け履歴</a>
+<div class="section-title mes">MES 製造実行</div>
+<div class="grid-menu">
+    <a class="nav-card mes-card" href="/prototype/list">試作一覧</a>
+    <a class="nav-card mes-card" href="/brazing/history">ろう付け履歴</a>
 </div>
 
-<div class="section-title">ADMIN</div>
-
-<div class="menu">
-  <a class="button" href="/master">マスタ一覧</a>
-  <a class="button" href="/part/list">部品マスタ</a>
-  <a class="button" href="/supplier/list">仕入先マスタ</a>
-  <a class="button" href="/model_header/list">モデルヘッダ管理</a>
-  <a class="button" href="/model/list">モデルマスタ</a>
-  <a class="button" href="/bom/list">BOM管理</a>
-  <a class="button" href="/po/create">PO作成</a>
-  <a class="button" href="/po/list">PO一覧</a>
+<div class="section-title admin">ADMIN システム管理</div>
+<div class="grid-menu">
+    <a class="nav-card admin-card" href="/master">マスタ一覧</a>
+    <a class="nav-card admin-card" href="/part/list">部品マスタ</a>
+    <a class="nav-card admin-card" href="/supplier/list">仕入先マスタ</a>
+    <a class="nav-card admin-card" href="/model_header/list">モデルヘッダ管理</a>
+    <a class="nav-card admin-card" href="/model/list">モデルマスタ</a>
+    <a class="nav-card admin-card" href="/bom/list">BOM管理</a>
+    <a class="nav-card admin-card" href="/po/create">PO作成</a>
+    <a class="nav-card admin-card" href="/po/list">PO一覧</a>
 </div>
 
-<div class="menu" style="margin-top:24px;">
-  <a class="button" href="/logout">ログアウト</a>
+<div class="logout-container">
+    <a class="logout-btn" href="/auth/logout">ログアウト</a>
 </div>
 
 {% endblock %}

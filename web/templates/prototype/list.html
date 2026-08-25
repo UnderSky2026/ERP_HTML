@@ -1,127 +1,78 @@
-﻿<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<title>試作一覧</title>
-
-<style>
-
-body{
-font-family:sans-serif;
-margin:24px;
-background:#f7f7f7;
-}
-
-.container{
-max-width:900px;
-margin:auto;
-background:#fff;
-border:1px solid #ddd;
-padding:24px;
-}
-
-.actions{
-margin-bottom:16px;
-}
-
-a.button{
-padding:6px 12px;
-border:1px solid #888;
-background:#eee;
-text-decoration:none;
-margin-right:6px;
-}
-
-table{
-width:100%;
-border-collapse:collapse;
-}
-
-th,td{
-border:1px solid #ccc;
-padding:8px;
-text-align:left;
-}
-
-th{
-background:#eee;
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <title>試作一覧</title>
+    <style>
+        body { font-family: sans-serif; margin: 24px; background-color: #f7f7f7; }
+        .container { max-width: 950px; margin: auto; background: #fff; border: 1px solid #ddd; padding: 24px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        h1 { margin-top: 0; font-size: 1.5rem; color: #333; }
+        .actions { margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+        a.button { padding: 6px 12px; border: 1px solid #007bff; background: #007bff; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em; display: inline-block; }
+        a.button-secondary { border-color: #6c757d; background: #6c757d; }
+        a.button:hover { opacity: 0.9; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; font-size: 0.9em; vertical-align: middle; }
+        th { background: #eee; font-weight: bold; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .action-cell { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .action-cell a { color: #007bff; text-decoration: none; }
+        .action-cell a:hover { text-decoration: underline; }
+        .btn-inspection { padding: 3px 8px; background-color: #17a2b8; color: white !important; border-radius: 4px; font-size: 0.85em; text-decoration: none !important; }
+        .btn-inspection:hover { background-color: #138496; }
+    </style>
 </head>
 <body>
 
 <div class="container">
 
-<h1>試作一覧</h1>
+    <h1>試作一覧</h1>
 
-<div class="actions">
+    <div class="actions">
+        <a class="button" href="/prototype/create" target="_self">＋試作作成</a>
+        <a class="button button-secondary" href="/serial/search" target="_self">Serial検索</a>
+        <a class="button button-secondary" href="/" target="_self">TOP</a>
+        <a class="button button-secondary" href="javascript:history.back()" target="_self">戻る</a>
+    </div>
 
-<a class="button" href="/prototype/create">
-＋試作作成
-</a>
-
-<a class="button" href="/serial/search">
-Serial検索
-</a>
-
-<a class="button" href="/">
-TOP
-</a>
-
-<a class="button" href="javascript:history.back()">
-戻る
-</a>
-
-</div>
-
-<table>
-
-<tr>
-<th>試作番号</th>
-<th>製品種別</th>
-<th>シリアル</th>
-<th>モデル</th>
-<th>作成日時</th>
-<th>操作</th>
-</tr>
-
-{% for r in rows %}
-
-<tr>
-
-<td>{{r.prototype_no}}</td>
-<td>{{r.product_type}}</td>
-<td>{{r.serial_no}}</td>
-<td>{{r.model_id}}</td>
-<td>{{r.created_at}}</td>
-
-<td>
-
-<a href="/prototype/view?prototype={{r.prototype_no}}">
-使用部品
-</a>
-
-|
-
-<a href="/brazing/history?prototype={{r.prototype_no}}">
-ろう付け履歴
-</a>
-
-|
-
-<a href="/brazing/create?prototype={{r.prototype_no}}">
-ろう付け登録
-</a>
-
-</td>
-
-</tr>
-
-{% endfor %}
-
-</table>
+    <table>
+        <thead>
+            <tr>
+                <th>試作番号</th>
+                <th>製品種別</th>
+                <th>シリアル</th>
+                <th>モデル</th>
+                <th>作成日時</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+            <tr>
+                <td><strong>{{ r.prototype_no }}</strong></td>
+                <td>{{ r.product_type }}</td>
+                <td>{{ r.serial_no or '-' }}</td>
+                <td>{{ r.model_id or '-' }}</td>
+                <td>{{ r.created_at }}</td>
+                <td>
+                    <div class="action-cell">
+                        <a href="/prototype/view?prototype={{ r.prototype_no }}" target="_self">使用部品</a>
+                        <span>|</span>
+                        <a href="/prototype/inspection?prototype_no={{ r.prototype_no }}" target="_self" class="btn-inspection">🔬 検査情報</a>
+                        <span>|</span>
+                        <a href="/brazing/history?prototype={{ r.prototype_no }}" target="_self">ろう付け履歴</a>
+                        <span>|</span>
+                        <a href="/brazing/create?prototype={{ r.prototype_no }}" target="_self">ろう付け登録</a>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">登録されている試作機はありません。</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 
 </div>
 

@@ -1,0 +1,130 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "モデルヘッダ管理" %}
+
+{% block content %}
+
+<style>
+.msg-error{
+  margin-bottom:12px;
+  padding:8px;
+  border:1px solid #cc0000;
+  background:#ffeeee;
+  color:#cc0000;
+  font-weight:bold;
+}
+
+.form-box{
+  border:1px solid #ccc;
+  background:#f9f9f9;
+  padding:14px;
+  margin-bottom:16px;
+}
+
+.form-row{
+  margin-bottom:12px;
+}
+
+.form-row label{
+  display:block;
+  margin-bottom:4px;
+  font-weight:bold;
+}
+
+.form-row input{
+  min-width:260px;
+  padding:6px 8px;
+  box-sizing:border-box;
+}
+
+.actions{
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.btn:hover{
+  background:#e0e0e0;
+}
+</style>
+
+<div class="toolbar">
+  
+</div>
+
+{% if error %}
+<div class="msg-error">
+  {{ error }}
+</div>
+{% endif %}
+
+<div class="form-box">
+{% if edit_row %}
+  <h3>編集</h3>
+  <form method="post" action="/model_header/update">
+    <input type="hidden" name="old_header_code" value="{{ edit_row[0] }}">
+
+    <div class="form-row">
+      <label>コード</label>
+      <input name="header_code" maxlength="10" required value="{{ edit_row[0] }}">
+    </div>
+
+    <div class="form-row">
+      <label>名称</label>
+      <input name="name" maxlength="50" required value="{{ edit_row[1] }}">
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">更新</button>
+      <a href="/model_header/list" class="btn">キャンセル</a>
+    </div>
+  </form>
+{% else %}
+  <h3>新規登録</h3>
+  <form method="post" action="/model_header/create">
+    <div class="form-row">
+      <label>コード</label>
+      <input name="header_code" maxlength="10" required placeholder="MED">
+    </div>
+
+    <div class="form-row">
+      <label>名称</label>
+      <input name="name" maxlength="50" required placeholder="名称">
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">登録</button>
+    </div>
+  </form>
+{% endif %}
+</div>
+
+<table>
+  <tr>
+    <th>コード</th>
+    <th>名称</th>
+    <th>操作</th>
+  </tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r[0] }}</td>
+    <td>{{ r[1] }}</td>
+    <td>
+      <a href="/model_header/edit/{{ r[0] }}" class="btn">編集</a>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

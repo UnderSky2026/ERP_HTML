@@ -1,0 +1,165 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ろう付け登録</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+margin:24px;
+background:#f7f7f7;
+}
+
+.container{
+max-width:800px;
+margin:auto;
+background:#fff;
+border:1px solid #ddd;
+padding:24px;
+}
+
+.form-row{
+margin-bottom:16px;
+}
+
+label{
+display:block;
+margin-bottom:6px;
+font-weight:bold;
+}
+
+input,select{
+padding:10px;
+border:1px solid #bbb;
+width:100%;
+}
+
+.actions{
+margin-bottom:16px;
+}
+
+a.button{
+padding:6px 12px;
+border:1px solid #888;
+background:#eee;
+text-decoration:none;
+margin-right:6px;
+}
+
+button{
+padding:6px 12px;
+border:1px solid #888;
+background:#dfefff;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>ろう付け登録</h1>
+
+<div class="actions">
+
+<a class="button" href="/prototype/list">
+試作一覧
+</a>
+
+<a class="button" href="/brazing/history">
+ろう付け履歴
+</a>
+
+<a class="button" href="/">
+TOP
+</a>
+
+<a class="button" href="javascript:history.back()">
+戻る
+</a>
+
+</div>
+
+<form method="post">
+
+<div class="form-row">
+<label>試作番号</label>
+
+<select name="prototype_no" required>
+
+{% for p in prototypes %}
+<option value="{{p.prototype_no}}"
+{% if selected == p.prototype_no %}selected{% endif %}
+>
+{{p.prototype_no}}
+</option>
+{% endfor %}
+
+</select>
+
+</div>
+
+
+<div class="form-row">
+<label>工程</label>
+
+<select name="step_no">
+<option value="1">1st Brazing</option>
+<option value="2">2nd Brazing</option>
+</select>
+
+</div>
+
+
+<div class="form-row">
+<label>装置</label>
+<input name="machine_id">
+</div>
+
+
+<div class="form-row">
+<label>パターン</label>
+<input name="pattern_no">
+</div>
+
+
+<div class="form-row">
+<label>温度</label>
+<input name="temperature">
+</div>
+
+
+<div class="form-row">
+<label>真空度</label>
+<input name="vacuum">
+</div>
+
+
+<div class="form-row">
+<label>時間(sec)</label>
+<input name="time_sec">
+</div>
+
+
+<div class="form-row">
+<label>作業者</label>
+<input name="operator">
+</div>
+
+
+<div class="form-row">
+<button type="submit">
+登録
+</button>
+</div>
+
+</form>
+
+</div>
+
+</body>
+</html>

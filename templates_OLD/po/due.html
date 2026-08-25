@@ -1,0 +1,155 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "納期更新" %}
+
+{% block content %}
+
+<style>
+.box{
+  border:1px solid #ccc;
+  padding:12px;
+  border-radius:10px;
+  margin:12px 0;
+  background:#fff;
+}
+
+.err{
+  color:#b00020;
+  font-weight:700;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:10px;
+}
+
+label{
+  display:inline-block;
+  min-width:110px;
+  font-weight:bold;
+}
+
+input[type="date"],
+select,
+input[type="text"]{
+  padding:6px 8px;
+  border:1px solid #bbb;
+  box-sizing:border-box;
+}
+
+.muted{
+  color:#666;
+  font-size:13px;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.btn:hover{
+  background:#e0e0e0;
+}
+</style>
+
+<div class="toolbar">
+  <a href="/po/list">PO一覧</a>
+  <a href="{{ next_url }}">戻る</a>
+</div>
+
+<div class="box">
+  <div><b>PO番号</b>: {{ po.po_no }}</div>
+  <div class="muted">
+    発注日: {{ po.po_date }} / 仕入先: {{ po.supplier_id }} / 部品: {{ po.part_id }} / 発注数: {{ po.qty }}
+  </div>
+  <div style="margin-top:6px;">
+    <b>現在の回答納期</b>: {{ po.expected_receipt_date or "未設定" }}
+  </div>
+</div>
+
+{% if errors and errors|length > 0 %}
+<div class="box">
+  <div class="err">入力エラー</div>
+  <ul>
+    {% for e in errors %}
+    <li class="err">{{ e }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="box">
+  <form method="post" action="/po/due/{{ po.po_no }}?next={{ next_url|urlencode }}">
+    <div class="row">
+      <label>新しい回答納期日</label>
+      <input type="date" name="due_date" value="{{ form.due_date }}">
+    </div>
+
+    <div class="row">
+      <label>理由</label>
+      <select name="reason_code">
+        <option value="">-- 選択 --</option>
+        {% for r in reasons %}
+        <option value="{{ r.code }}" {% if form.reason_code == r.code %}selected{% endif %}>
+          {{ r.label }} / {{ r.code }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="row">
+      <label>メモ</label>
+      <input type="text" name="memo" value="{{ form.memo }}" style="min-width:420px;">
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="submit">更新して履歴に残す</button>
+      <a class="btn" href="{{ next_url }}">戻る</a>
+    </div>
+  </form>
+</div>
+
+<div class="box">
+  <h2 style="margin-top:0;">納期履歴</h2>
+
+  {% if history and history|length > 0 %}
+  <table>
+    <thead>
+      <tr>
+        <th>変更日時</th>
+        <th>回答納期日</th>
+        <th>理由コード</th>
+        <th>メモ</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td>{{ h.changed_at }}</td>
+        <td>{{ h.due_date }}</td>
+        <td>{{ h.reason_code }}</td>
+        <td>{{ h.memo }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="muted">まだ履歴はありません。</div>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,81 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "ERP" %}
+
+{% block content %}
+
+<style>
+.info{
+  margin-bottom:20px;
+  color:#333;
+}
+
+.section-title{
+  margin-top:24px;
+  margin-bottom:12px;
+  font-size:20px;
+  border-bottom:1px solid #ddd;
+  padding-bottom:6px;
+}
+
+.menu{
+  margin-bottom:8px;
+}
+
+a.button{
+  display:block;
+  padding:10px 12px;
+  border:1px solid #888;
+  background:#eee;
+  text-decoration:none;
+  color:#222;
+  margin-bottom:6px;
+}
+
+a.button:hover{
+  background:#e0e0e0;
+}
+</style>
+
+<h1>ERP</h1>
+
+<div class="info">
+ログイン中: Administrator / admin
+</div>
+
+<div class="section-title">ERP</div>
+
+<div class="menu">
+  <a class="button" href="/receipt/create">入荷登録</a>
+  <a class="button" href="/usage/create">ロット使用登録</a>
+  <a class="button" href="/inventory">在庫</a>
+  <a class="button" href="/serial/search">シリアル検索</a>
+  <a class="button" href="/recall/lot">ロット影響調査</a>
+  <a class="button" href="/dashboard">ダッシュボード</a>
+</div>
+
+<div class="section-title">MES</div>
+
+<div class="menu">
+  <a class="button" href="/prototype/list">試作一覧</a>
+  <a class="button" href="/brazing/history">ろう付け履歴</a>
+</div>
+
+<div class="section-title">ADMIN</div>
+
+<div class="menu">
+  <a class="button" href="/master">マスタ一覧</a>
+  <a class="button" href="/part/list">部品マスタ</a>
+  <a class="button" href="/supplier/list">仕入先マスタ</a>
+  <a class="button" href="/model_header/list">モデルヘッダ管理</a>
+  <a class="button" href="/model/list">モデルマスタ</a>
+  <a class="button" href="/bom/list">BOM管理</a>
+  <a class="button" href="/po/create">PO作成</a>
+  <a class="button" href="/po/list">PO一覧</a>
+</div>
+
+<div class="menu" style="margin-top:24px;">
+  <a class="button" href="/logout">ログアウト</a>
+</div>
+
+{% endblock %}

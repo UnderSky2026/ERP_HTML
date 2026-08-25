@@ -1,0 +1,275 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "シリアル検索" %}
+
+{% block content %}
+
+<style>
+.toolbar{
+  margin-bottom:12px;
+}
+
+.search-wrap{
+  position:relative;
+  width:520px;
+  max-width:100%;
+  margin-top:12px;
+}
+
+#serial_input{
+  width:100%;
+  box-sizing:border-box;
+  padding:8px 10px;
+  font-size:16px;
+  border:1px solid #bbb;
+  background:#fff;
+}
+
+.suggest-box{
+  position:absolute;
+  top:calc(100% + 2px);
+  left:0;
+  width:100%;
+  max-height:260px;
+  overflow-y:auto;
+  border:1px solid #999;
+  background:#fff;
+  display:none;
+  z-index:9999;
+}
+
+.suggest-item{
+  padding:8px 10px;
+  border-bottom:1px solid #e5e5e5;
+  cursor:pointer;
+}
+
+.suggest-item:hover,
+.suggest-item.active{
+  background:#eef5ff;
+}
+
+.suggest-main{
+  font-weight:bold;
+}
+
+.suggest-sub{
+  font-size:14px;
+  color:#555;
+}
+
+.button-row{
+  margin-top:12px;
+}
+
+#search_btn{
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#000;
+  cursor:pointer;
+  border-radius:4px;
+  font-size:14px;
+}
+
+#search_btn:hover{
+  background:#e6e6e6;
+}
+</style>
+
+<div class="toolbar">
+  <a href="javascript:history.back()">戻る</a>
+</div>
+
+<div class="search-wrap">
+  <input
+    id="serial_input"
+    type="text"
+    autocomplete="off"
+    autocapitalize="off"
+    autocorrect="off"
+    spellcheck="false"
+    inputmode="latin"
+    value="{{ request.args.get('serial_no', '') }}"
+  >
+
+  <div id="suggest_box" class="suggest-box"></div>
+</div>
+
+<div class="button-row">
+  <button type="button" id="search_btn">検索</button>
+</div>
+
+<script>
+const input = document.getElementById("serial_input");
+const suggestBox = document.getElementById("suggest_box");
+const searchBtn = document.getElementById("search_btn");
+
+let timer = null;
+let currentItems = [];
+let activeIndex = -1;
+let composing = false;
+
+function normalizeInput(v){
+  v = v.toUpperCase();
+  v = v.replace(/[^A-Z0-9\-]/g, "");
+  return v;
+}
+
+function hideSuggest(){
+  suggestBox.style.display = "none";
+  suggestBox.innerHTML = "";
+  currentItems = [];
+  activeIndex = -1;
+}
+
+function renderActive(){
+  const items = suggestBox.querySelectorAll(".suggest-item");
+  items.forEach((el, idx) => {
+    el.classList.toggle("active", idx === activeIndex);
+  });
+}
+
+function selectItem(idx){
+  if(idx < 0 || idx >= currentItems.length) return;
+  input.value = currentItems[idx].serial_no || "";
+  hideSuggest();
+}
+
+function showSuggest(rows){
+  currentItems = rows.slice();
+  activeIndex = -1;
+
+  if(!rows.length){
+    hideSuggest();
+    return;
+  }
+
+  let html = "";
+
+  rows.forEach((row, idx) => {
+    const serial = row.serial_no || "";
+    const proto = row.prototype_no || "";
+    const type = row.product_type || "";
+    const sub = [proto, type].filter(Boolean).join(" / ");
+
+    html += `
+<div class="suggest-item" data-index="${idx}">
+  <div class="suggest-main">${serial}</div>
+  <div class="suggest-sub">${sub}</div>
+</div>
+`;
+  });
+
+  suggestBox.innerHTML = html;
+  suggestBox.style.display = "block";
+
+  suggestBox.querySelectorAll(".suggest-item").forEach(el => {
+    el.addEventListener("mousedown", function(e){
+      e.preventDefault();
+      selectItem(Number(this.dataset.index));
+    });
+  });
+}
+
+async function loadSuggestions(q){
+  if(!q){
+    hideSuggest();
+    return;
+  }
+
+  try{
+    const res = await fetch(`/serial/suggest?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    showSuggest(rows);
+  }catch(e){
+    hideSuggest();
+  }
+}
+
+function moveSearch(){
+  const serial = input.value.trim();
+  if(!serial) return;
+  window.location.href = `/serial/search?serial_no=${encodeURIComponent(serial)}`;
+}
+
+input.addEventListener("compositionstart", () => {
+  composing = true;
+});
+
+input.addEventListener("compositionend", () => {
+  composing = false;
+  input.value = normalizeInput(input.value);
+  loadSuggestions(input.value);
+});
+
+input.addEventListener("input", function(){
+  if(composing) return;
+
+  this.value = normalizeInput(this.value);
+  const q = this.value;
+
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    loadSuggestions(q);
+  }, 120);
+});
+
+input.addEventListener("keydown", function(e){
+  if(suggestBox.style.display === "block" && currentItems.length > 0){
+    if(e.key === "ArrowDown"){
+      e.preventDefault();
+      activeIndex = Math.min(activeIndex + 1, currentItems.length - 1);
+      renderActive();
+      return;
+    }
+
+    if(e.key === "ArrowUp"){
+      e.preventDefault();
+      activeIndex = Math.max(activeIndex - 1, 0);
+      renderActive();
+      return;
+    }
+
+    if(e.key === "Enter"){
+      e.preventDefault();
+      if(activeIndex >= 0){
+        selectItem(activeIndex);
+      }else{
+        moveSearch();
+      }
+      return;
+    }
+
+    if(e.key === "Escape"){
+      hideSuggest();
+      return;
+    }
+  }
+
+  if(e.key === "Enter"){
+    e.preventDefault();
+    moveSearch();
+  }
+});
+
+input.addEventListener("focus", function(){
+  const q = this.value.trim();
+  if(q) loadSuggestions(q);
+});
+
+document.addEventListener("click", function(e){
+  if(!suggestBox.contains(e.target) && e.target !== input){
+    hideSuggest();
+  }
+});
+
+searchBtn.addEventListener("click", moveSearch);
+input.focus();
+input.select();
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+﻿{% extends "_base.html" %}
+{% set title = "入荷登録" %}
+
+{% block content %}
+
+<h2>入荷登録</h2>
+
+{% if po %}
+  <div>PO番号: {{ po.po_no }}</div>
+{% else %}
+  <div>PO未選択</div>
+{% endif %}
+<div>部品: {{ po.part_id }}</div>
+<div>発注数量: {{ po.qty }}</div>
+<div>既入荷: {{ received_qty }}</div>
+<div>残数: {{ remain_qty }}</div>
+
+<hr>
+
+<form method="post">
+<input type="hidden" name="po_no" value="{{ po.po_no }}">
+
+ロット:
+<input name="lot_no">
+
+数量:
+<input name="qty">
+
+<button type="submit">登録</button>
+</form>
+
+<a href="/receipt/history">履歴</a>
+
+{% endblock %}
+
+
+
+

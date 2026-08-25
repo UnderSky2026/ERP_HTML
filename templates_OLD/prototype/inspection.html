@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>試作検査情報 - {{ prototype_no }}</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f9f9f9; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .nav-bar { margin-bottom: 20px; display: flex; gap: 10px; }
+        .btn { padding: 6px 12px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; display: inline-block; }
+        .btn-secondary { background-color: #6c757d; }
+        .btn-success { background-color: #28a745; }
+        .card { background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; font-size: 0.9em; }
+        th { background-color: #f2f2f2; }
+        .msg-success { color: #155724; background-color: #d4edda; border: 1px solid #c3e6cb; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .msg-info { color: #0c5460; background-color: #d1ecf1; border: 1px solid #bee5eb; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .mapping-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+        .mapping-item select { width: 100%; padding: 5px; margin-top: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🔬 試作検査管理 (試作番号: {{ prototype_no }})</h2>
+        <div class="nav-bar">
+            <a href="/" target="_self" class="btn btn-secondary">🏠 トップに戻る</a>
+            <a href="/prototype/list" target="_self" class="btn btn-secondary">⬅️ 試作一覧に戻る</a>
+        </div>
+
+        {% if message %}
+        <div class="msg-success">{{ message }}</div>
+        {% endif %}
+
+        <!-- Excelファイル取込フォーム -->
+        <div class="card">
+            <h3>📂 検査データ（Excel）の取り込み</h3>
+            <form method="POST" enctype="multipart/form-data" action="/prototype/inspection?prototype_no={{ prototype_no }}">
+                <input type="hidden" name="action" value="upload">
+                <input type="file" name="excel_file" accept=".xlsx, .xls" required>
+                <button type="submit" class="btn btn-success">① Excelファイルを解析</button>
+            </form>
+
+            <!-- マッピング指定GUI（ファイルアップロード後に表示） -->
+            {% if headers %}
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed #ccc;">
+                <h4>② 項目のマッピング指定（取り込み先DB項目との紐付け）</h4>
+                <p style="font-size: 0.85em; color: #666;">Excelの各列が、データベースのどの項目に該当するか指定してください。</p>
+                <form method="POST" action="/prototype/inspection?prototype_no={{ prototype_no }}">
+                    <input type="hidden" name="action" value="import">
+                    <input type="hidden" name="file_data_json" value='{{ file_data_json }}'>
+                    
+                    <div class="mapping-grid">
+                        <div class="mapping-item">
+                            <label><strong>検査日 列:</strong></label>
+                            <select name="map_inspection_date">
+                                <option value="">-- 対象なし --</option>
+                                {% for h in headers %}
+                                <option value="{{ loop.index0 }}">{{ h }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mapping-item">
+                            <label><strong>検査項目名 列 (*必須):</strong></label>
+                            <select name="map_item_name" required>
+                                {% for h in headers %}
+                                <option value="{{ loop.index0 }}">{{ h }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mapping-item">
+                            <label><strong>測定値 列:</strong></label>
+                            <select name="map_val_text">
+                                <option value="">-- 対象なし --</option>
+                                {% for h in headers %}
+                                <option value="{{ loop.index0 }}">{{ h }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mapping-item">
+                            <label><strong>単位 列:</strong></label>
+                            <select name="map_unit">
+                                <option value="">-- 対象なし --</option>
+                                {% for h in headers %}
+                                <option value="{{ loop.index0 }}">{{ h }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mapping-item">
+                            <label><strong>判定 列:</strong></label>
+                            <select name="map_judge">
+                                <option value="">-- 対象なし --</option>
+                                {% for h in headers %}
+                                <option value="{{ loop.index0 }}">{{ h }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px;">
+                        <button type="submit" class="btn btn-success">③ データをインポート実行（重複スキップ機能付き）</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 登録済み検査データ一覧 -->
+        <div class="card">
+            <h3>📊 登録済み検査データ一覧</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>検査日</th>
+                        <th>検査項目</th>
+                        <th>測定値</th>
+                        <th>単位</th>
+                        <th>判定</th>
+                        <th>登録日時</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in inspections %}
+                    <tr>
+                        <td>{{ row.inspection_date or '-' }}</td>
+                        <td><strong>{{ row.item_name }}</strong></td>
+                        <td>{{ row.val_text or '-' }}</td>
+                        <td>{{ row.unit or '-' }}</td>
+                        <td>{{ row.judge or '-' }}</td>
+                        <td>{{ row.created_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">登録されている検査データはありません。</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

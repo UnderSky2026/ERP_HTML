@@ -1,0 +1,35 @@
+﻿{% extends "_base.html" %}
+{% set title = "使用履歴（試作単位）" %}
+
+{% block content %}
+
+<div class="toolbar">
+  <a href="/">戻る</a>
+  <a href="/usage/history">明細表示</a>
+</div>
+
+<h2>使用履歴（試作単位）</h2>
+
+<table border="1" cellpadding="6">
+  <tr>
+    <th>試作番号</th>
+    <th>日時</th>
+    <th>部品点数</th>
+    <th>詳細</th>
+  </tr>
+
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.prototype_no }}</td>
+    <td>{{ r.used_at }}</td>
+    <td align="right">{{ r.item_count }}</td>
+    <td>
+      <a href="/trace/{{ r.prototype_no }}">見る</a>
+    </td>
+  </tr>
+  {% endfor %}
+
+</table>
+
+{% endblock %}
+

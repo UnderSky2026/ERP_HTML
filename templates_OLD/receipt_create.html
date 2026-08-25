@@ -1,0 +1,140 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "入荷登録（PO参照）" %}
+
+{% block content %}
+
+<style>
+.msg-ok{
+  color:green;
+  font-weight:bold;
+}
+
+.msg-error{
+  color:red;
+  font-weight:bold;
+}
+
+.msg-warn{
+  color:#cc7a00;
+  font-weight:bold;
+}
+
+.form-box{
+  border:1px solid #ccc;
+  background:#f9f9f9;
+  padding:14px;
+  margin-top:12px;
+  max-width:640px;
+}
+
+.form-row{
+  margin-bottom:14px;
+}
+
+.form-row label{
+  display:block;
+  margin-bottom:4px;
+  font-weight:bold;
+}
+
+.form-row input[type="text"],
+.form-row input[type="date"],
+.form-row input[type="number"]{
+  width:100%;
+  max-width:320px;
+  padding:8px;
+  box-sizing:border-box;
+}
+
+.actions{
+  margin-top:16px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  cursor:pointer;
+  border-radius:4px;
+}
+
+.btn:hover{
+  background:#e0e0e0;
+}
+</style>
+
+<div class="toolbar">
+  <a href="javascript:history.back()">戻る</a>
+  <a href="/po/list">一覧</a>
+</div>
+
+{% if done %}
+  <p class="msg-ok">入荷登録しました。</p>
+{% endif %}
+
+{% if error %}
+  <p class="msg-error">{{ error }}</p>
+{% endif %}
+
+{% if warning %}
+  <p class="msg-warn">⚠ {{ warning }}</p>
+{% endif %}
+
+{% if po %}
+  <div class="form-box">
+    <form method="post" action="/receipt/create">
+      <input type="hidden" name="po_no" value="{{ po.po_no }}">
+      <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+      <p>PO番号: {{ po.po_no }}</p>
+      <p>仕入先: {{ po.supplier_id }}</p>
+      <p>部品: {{ po.part_id }}</p>
+
+      {% if ordered_qty is not none %}
+        <p>発注数量: {{ ordered_qty }}</p>
+        <p>既入荷: {{ received_qty }}</p>
+        <p><b>残数: {{ remaining_qty }}</b></p>
+        {% if over_qty is not none and over_qty|float > 0 %}
+          <p class="msg-warn">余剰（超過）: {{ over_qty }}</p>
+        {% endif %}
+      {% else %}
+        <p>発注数量: {{ po.qty }}</p>
+      {% endif %}
+
+      <div class="form-row">
+        <label>ロット番号（自動採番）</label>
+        <input type="text" value="{{ lot_no if lot_no else '（登録時に自動採番）' }}" readonly>
+      </div>
+
+      <div class="form-row">
+        <label>入荷日</label>
+        <input type="date" name="receipt_date" value="{{ today or '' }}" required>
+      </div>
+
+      <div class="form-row">
+        <label>入荷数量</label>
+        <input type="number" step="1" min="1" name="qty" value="{{ qty_value }}" required>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn">入荷登録</button>
+        <a class="btn" href="/po/list">PO一覧へ</a>
+      </div>
+    </form>
+  </div>
+{% else %}
+  <p>POが指定されていません。</p>
+  <div class="actions">
+    <a class="btn" href="/po/list?status=未入荷">未入荷POから選ぶ</a>
+    <a class="btn" href="/po/list">PO一覧へ</a>
+  </div>
+{% endif %}
+
+{% endblock %}

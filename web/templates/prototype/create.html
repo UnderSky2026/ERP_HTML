@@ -1,102 +1,41 @@
-﻿<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<title>試作機登録</title>
-
-<style>
-body{
-    font-family:sans-serif;
-    margin:24px;
-    background:#f7f7f7;
-}
-
-.container{
-    max-width:800px;
-    margin:auto;
-    background:#fff;
-    border:1px solid #ddd;
-    padding:24px;
-}
-
-h1{
-    margin-top:0;
-}
-
-.form-row{
-    margin-bottom:16px;
-}
-
-label{
-    display:block;
-    margin-bottom:6px;
-    font-weight:bold;
-}
-
-select{
-    padding:10px;
-    border:1px solid #bbb;
-    width:100%;
-}
-
-button{
-    padding:10px 16px;
-    border:1px solid #888;
-    background:#eee;
-    cursor:pointer;
-}
-
-.btn-primary{
-    background:#dfefff;
-    border:1px solid #7aa7d9;
-}
-
-.actions{
-    margin-top:16px;
-}
-</style>
-
+    <meta charset="UTF-8">
+    <title>試作機登録</title>
+    <style>
+        body { font-family: sans-serif; margin: 24px; background: #f7f7f7; }
+        .container { max-width: 800px; margin: auto; background: #fff; border: 1px solid #ddd; padding: 24px; border-radius: 6px; }
+        h1 { margin-top: 0; }
+        .form-row { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; }
+        select { padding: 8px; border: 1px solid #bbb; width: 100%; box-sizing: border-box; }
+        .actions { margin-top: 20px; display: flex; gap: 8px; }
+        button, a.button { padding: 8px 16px; border: 1px solid #888; background: #eee; color: #222; text-decoration: none; cursor: pointer; border-radius: 4px; font-size: 0.9em; }
+        button.btn-primary { background: #dfefff; border-color: #7aa7d9; }
+        button:hover, a.button:hover { background: #e0e0e0; }
+    </style>
 </head>
 <body>
-
 <div class="container">
-
-<h1>試作機登録</h1>
-
-<form method="post">
-
-<div class="form-row">
-<label>モデル</label>
-
-<select name="model_id" required>
-
-<option value="">選択してください</option>
-
-{% for m in models %}
-<option value="{{m.model_id}}">
-{{m.product_type}} / {{m.model_name}} ({{m.model_id}})
-</option>
-{% endfor %}
-
-</select>
-
+    <h1>試作機登録</h1>
+    <form method="post">
+        <div class="form-row">
+            <label>モデル</label>
+            <select name="model_id" required>
+                <option value="">選択してください</option>
+                {% for m in models %}
+                <option value="{{ m.model_id }}">{{ m.product_type }} / {{ m.model_name }} ({{ m.model_id }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn-primary">登録</button>
+            <a class="button" href="/prototype/list">一覧</a>
+            <a class="button" href="/">TOP</a>
+            <a class="button" href="javascript:history.back()">戻る</a>
+        </div>
+    </form>
 </div>
-
-<div class="actions">
-
-<button type="submit" class="btn-primary">登録</button>
-
-<a href="/prototype/list" style="margin-left:10px">一覧</a>
-
-<a href="/" style="margin-left:10px">TOP</a>
-
-<a href="javascript:history.back()" style="margin-left:10px">戻る</a>
-
-</div>
-
-</form>
-
-</div>
-
 </body>
 </html>

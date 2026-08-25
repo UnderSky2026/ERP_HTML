@@ -1,0 +1,116 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>不良履歴</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+margin:24px;
+background:#f7f7f7;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+background:#fff;
+border:1px solid #ddd;
+padding:24px;
+}
+
+.actions{
+margin-bottom:16px;
+}
+
+a.button{
+padding:6px 12px;
+border:1px solid #888;
+background:#eee;
+text-decoration:none;
+margin-right:6px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:6px;
+text-align:left;
+}
+
+th{
+background:#eee;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>不良履歴</h1>
+
+<div class="actions">
+
+<a class="button" href="/failure/create">
+不良解析登録
+</a>
+
+<a class="button" href="/">
+TOP
+</a>
+
+<a class="button" href="javascript:history.back()">
+戻る
+</a>
+
+</div>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>試作番号</th>
+<th>シリアル</th>
+<th>不良種類</th>
+<th>症状</th>
+<th>原因</th>
+<th>対策</th>
+<th>結果</th>
+<th>解析者</th>
+<th>日時</th>
+<th>メモ</th>
+</tr>
+
+{% for r in rows %}
+
+<tr>
+
+<td>{{r.id}}</td>
+<td>{{r.prototype_no}}</td>
+<td>{{r.serial_no}}</td>
+<td>{{r.failure_type}}</td>
+<td>{{r.symptom}}</td>
+<td>{{r.cause_analysis}}</td>
+<td>{{r.action_taken}}</td>
+<td>{{r.result}}</td>
+<td>{{r.analyst}}</td>
+<td>{{r.analyzed_at}}</td>
+<td>{{r.note}}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</body>
+</html>

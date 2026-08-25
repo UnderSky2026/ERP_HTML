@@ -21,7 +21,8 @@ try:
 except ImportError:
     from prototype import bp_prototype
 
-app = Flask(__name__)
+# テンプレート参照先を web/templates に固定
+app = Flask(__name__, template_folder=str(base_dir / "web" / "templates"))
 app.secret_key = "erp_secret_key_placeholder"
 
 # データベースパスの設定

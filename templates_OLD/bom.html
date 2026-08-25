@@ -1,0 +1,160 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "BOM管理" %}
+
+{% block content %}
+
+<style>
+.msg-error{
+  margin-bottom:12px;
+  padding:8px;
+  border:1px solid #cc0000;
+  background:#ffeeee;
+  color:#cc0000;
+  font-weight:bold;
+}
+
+.form-box{
+  border:1px solid #ccc;
+  background:#f9f9f9;
+  padding:14px;
+  margin-bottom:16px;
+}
+
+.form-row{
+  margin-bottom:12px;
+}
+
+.form-row label{
+  display:block;
+  margin-bottom:4px;
+  font-weight:bold;
+}
+
+.form-row input,
+.form-row select{
+  min-width:260px;
+  padding:6px 8px;
+  box-sizing:border-box;
+}
+
+.actions{
+  margin-top:12px;
+}
+
+.btn{
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.btn:hover{
+  background:#e0e0e0;
+}
+</style>
+
+<div class="toolbar">
+  
+</div>
+
+{% if error %}
+<div class="msg-error">
+  {{ error }}
+</div>
+{% endif %}
+
+<div class="form-box">
+  <h3>対象モデル選択</h3>
+  <form method="get" action="/bom/">
+    <div class="form-row">
+      <label>モデル</label>
+      <select name="model_id" required>
+        <option value="">選択</option>
+        {% for m in models %}
+          <option value="{{ m['model_id'] }}" {% if model_id == m['model_id'] %}selected{% endif %}>
+            {{ m['model_name'] }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn">表示</button>
+    </div>
+  </form>
+</div>
+
+<div class="form-box">
+  <h3>構成部品追加</h3>
+  <form method="post" action="/bom/">
+    <input type="hidden" name="model_id" value="{{ model_id }}">
+
+    <div class="form-row">
+      <label>対象モデル</label>
+      <input value="{{ selected_model_name }}" readonly>
+    </div>
+
+    <div class="form-row">
+      <label>ポジション</label>
+      <select name="pos_code" required>
+        <option value="">選択</option>
+        {% for p in positions %}
+          <option value="{{ p['pos_code'] }}">
+            {{ p['pos_name'] }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>構成部品</label>
+      <select name="part_no" required>
+        <option value="">選択</option>
+        {% for p in parts %}
+          <option value="{{ p['part_no'] }}">
+            {{ p['part_no'] }} / {{ p['part_name'] }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>数量</label>
+      <input name="qty" required>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">追加</button>
+    </div>
+  </form>
+</div>
+
+<h3>BOM一覧</h3>
+<table>
+  <tr>
+    <th>ポジション</th>
+    <th>部品番号</th>
+    <th>部品名</th>
+    <th>数量</th>
+    <th>操作</th>
+  </tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r['pos_name'] or r['pos_code'] }}</td>
+    <td>{{ r['part_no'] }}</td>
+    <td>{{ r['part_name'] or '' }}</td>
+    <td>{{ r['qty'] }}</td>
+    <td>
+      <form method="post" action="/bom/delete/{{ r['bom_id'] }}" style="margin:0;">
+        <input type="hidden" name="model_id" value="{{ model_id }}">
+        <button type="submit" class="btn">削除</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

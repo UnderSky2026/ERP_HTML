@@ -1,0 +1,54 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "PO詳細" %}
+
+{% block content %}
+
+<style>
+.actions{
+  margin-top:16px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+}
+
+.btn:hover{
+  background:#e0e0e0;
+}
+</style>
+
+<div class="toolbar">
+  <a href="/po/list">PO一覧</a>
+</div>
+
+<table>
+  <tr><th>PO番号</th><td>{{ po.po_no }}</td></tr>
+  <tr><th>発注日</th><td>{{ po.po_date }}</td></tr>
+  <tr><th>仕入先</th><td>{{ po.supplier_display }}</td></tr>
+  <tr><th>部品</th><td>{{ po.part_display }}</td></tr>
+  <tr><th>発注数</th><td>{{ po.qty }}</td></tr>
+  <tr><th>入荷数</th><td>{{ po.received_qty }}</td></tr>
+  <tr><th>残数</th><td>{{ po.remaining_qty }}</td></tr>
+  <tr><th>状態</th><td>{{ po.status }}</td></tr>
+  <tr><th>希望納期</th><td>{{ po.requested_date }}</td></tr>
+  <tr><th>回答納期</th><td>{{ po.expected_receipt_date }}</td></tr>
+  <tr><th>基準納期</th><td>{{ po.due_date }}</td></tr>
+  <tr><th>納期まで日数</th><td>{{ po.days_to_due }}</td></tr>
+</table>
+
+<div class="actions">
+  <a class="btn" href="/receipt/create?po_no={{ po.po_no }}">入荷登録</a>
+  <a class="btn" href="/po/due/{{ po.po_no }}?next=/po/view/{{ po.po_no }}">納期更新</a>
+  <a class="btn" href="/po/edit/{{ po.po_no }}?next=/po/view/{{ po.po_no }}">編集</a>
+</div>
+
+{% endblock %}

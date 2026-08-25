@@ -1,0 +1,170 @@
+﻿{% extends "_base.html" %}
+
+{% set title = "PO作成" %}
+
+{% block content %}
+
+<style>
+.box{
+  border:1px solid #ddd;
+  background:#fafafa;
+  padding:16px;
+  margin-bottom:20px;
+  max-width:720px;
+}
+
+.form-row{
+  margin-bottom:16px;
+}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin-bottom:6px;
+}
+
+input, select{
+  width:100%;
+  box-sizing:border-box;
+  padding:10px;
+  border:1px solid #bbb;
+  background:#fff;
+  font-size:14px;
+}
+
+.actions{
+  margin-top:20px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  display:inline-block;
+  padding:10px 16px;
+  border:1px solid #888;
+  background:#eee;
+  color:#222;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.btn:hover{
+  background:#e0e0e0;
+}
+
+.btn-primary{
+  border:1px solid #7aa7d9;
+  background:#dfefff;
+}
+
+.btn-primary:hover{
+  background:#cfe6ff;
+}
+
+.error{
+  margin-bottom:16px;
+  padding:12px;
+  background:#ffe8e8;
+  border:1px solid #d99;
+  color:#900;
+}
+
+.error ul{
+  margin:0;
+  padding-left:20px;
+}
+
+.muted{
+  color:#666;
+  font-size:13px;
+  margin-top:6px;
+}
+</style>
+
+<div class="toolbar">
+  <a href="/po/list">PO一覧</a>
+  
+</div>
+
+{% if errors %}
+<div class="error">
+  <ul>
+    {% for e in errors %}
+    <li>{{ e }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="box">
+  <form method="post" action="/po/create">
+
+    <div class="form-row">
+      <label for="po_date">発注日</label>
+      <input
+        type="date"
+        id="po_date"
+        name="po_date"
+        value="{{ form.po_date }}"
+        required
+      >
+    </div>
+
+    <div class="form-row">
+      <label for="supplier_id">仕入先</label>
+      <select id="supplier_id" name="supplier_id" required>
+        <option value="">-- 選択してください --</option>
+        {% for s in suppliers %}
+        <option value="{{ s['supplier_id'] }}" {% if form.supplier_id == s['supplier_id'] %}selected{% endif %}>
+          {{ s['supplier_id'] }} / {{ s['supplier_name'] }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label for="part_id">部品</label>
+      <select id="part_id" name="part_id" required>
+        <option value="">-- 選択してください --</option>
+        {% for p in parts %}
+        <option value="{{ p['part_id'] }}" {% if form.part_id == p['part_id'] %}selected{% endif %}>
+          {{ p['part_id'] }} / {{ p['part_name'] }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label for="requested_date">希望納期</label>
+      <input
+        type="date"
+        id="requested_date"
+        name="requested_date"
+        value="{{ form.requested_date }}"
+      >
+      <div class="muted">未定なら空欄可</div>
+    </div>
+
+    <div class="form-row">
+      <label for="qty">発注数</label>
+      <input
+        type="number"
+        id="qty"
+        name="qty"
+        value="{{ form.qty }}"
+        min="1"
+        step="1"
+        required
+      >
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">作成</button>
+      <a href="/po/list" class="btn">キャンセル</a>
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}

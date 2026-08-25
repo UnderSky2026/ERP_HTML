@@ -1,0 +1,236 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<link rel="stylesheet" href="/static/style.css">
+<meta charset="utf-8">
+<title>{{ title if title else "ERP" }}</title>
+
+<style>
+
+    param($m)
+    if ($m.Value -notmatch 'color') {
+        $m.Value -replace '{', '{ color: #000;'
+    } else {
+        $m.Value -replace 'color\s*:[^;]+;', 'color: #000;'
+    }
+}, sans-serif;
+  font-size:14px;
+  background:#fafafa;
+  color:#000;
+}
+
+h1{
+  margin:0 0 18px 0;
+  font-size:24px;
+}
+
+.nav{
+  margin-bottom:18px;
+}
+
+.nav a{
+  display:inline-block;
+  margin-right:8px;
+  padding:7px 14px;
+  text-decoration:none;
+  border:1px solid #888;
+  background:#f0f0f0;
+  color:#000;
+  border-radius:4px;
+  font-size:14px;
+}
+
+.nav a:hover{
+  background:#e0e0e0;
+}
+
+.toolbar{
+  margin-bottom:12px;
+}
+
+.toolbar a,
+.toolbar button{
+  display:inline-block;
+  margin-right:6px;
+  padding:6px 12px;
+  border:1px solid #888;
+  background:#f6f6f6;
+  text-decoration:none;
+  color:#000;
+  border-radius:4px;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.toolbar a:hover,
+.toolbar button:hover{
+  background:#e6e6e6;
+}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  background:#fff;
+}
+
+th, td { color:#000;
+  border:1px solid #ccc;
+  padding:8px;
+}
+
+th { color:#000;
+  background:#f0f0f0;
+  text-align:left;
+}
+
+.num{
+  text-align:right;
+}
+
+.zero{
+  background:#f7f7f7;
+  color:#888;
+}
+
+.badge{
+  display:inline-block;
+  padding:2px 6px;
+  border-radius:4px;
+  font-size:12px;
+}
+
+.badge-ok{
+  background:#e5ffe5;
+  color:#060;
+}
+
+.badge-ng{
+  background:#ffdddd;
+  color:#900;
+}
+
+
+/* =====================================
+   入力標準化
+===================================== */
+input,
+select,
+textarea{
+  font-size:14px;
+  padding:6px 8px;
+  box-sizing:border-box;
+}
+
+.input-half{
+  ime-mode: disabled;
+}
+
+.input-full{
+  ime-mode: active;
+}
+
+.input-num{
+  ime-mode: disabled;
+  text-align:right;
+}
+
+.input-code{
+  ime-mode: disabled;
+}
+
+
+/* 共通ボタン */
+button, .btn {
+  padding: 10px 16px;
+  font-size: 14px;
+  border: 1px solid #888;
+  background: #eee;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover, .btn:hover {
+  background: #e0e0e0;
+}
+
+/* =============================
+   UI強化（軽量）
+============================= */
+
+/* コンテンツ全体 */
+
+    param($m)
+    if ($m.Value -notmatch 'color') {
+        $m.Value -replace '{', '{ color: #000;'
+    } else {
+        $m.Value -replace 'color\s*:[^;]+;', 'color: #000;'
+    }
+
+
+/* ナビ強化 */
+.nav{
+  margin-bottom:20px;
+}
+
+/* カード */
+.card{
+  background:#fff;
+  padding:16px;
+  border-radius:6px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.08);
+  margin-bottom:16px;
+}
+
+/* ボタン強化 */
+button, .btn{
+  background:#f3f4f6;
+  border:1px solid #999;
+}
+
+button:hover, .btn:hover{
+  background:#e5e7eb;
+}
+
+/* テーブル強化 */
+table{
+  box-shadow:0 1px 3px rgba(0,0,0,0.06);
+}
+
+th { color:#000;
+  background:#f3f4f6;
+}
+</style>
+
+</head>
+<body>
+{% if error_message %}
+<div style='margin-bottom:16px;padding:10px;border:2px solid #cc0000;background:#ffeeee;color:#cc0000;font-weight:bold;'>
+{{ error_message }}
+</div>
+{% endif %}
+
+
+<h1>{{ title if title else "ERP" }}</h1>
+
+<div class="nav">
+
+  <a href="/dashboard">ダッシュボード</a>
+  <a href="/po/list">PO一覧</a>
+  {% if session.get("role") == "admin" %}
+  {% endif %}
+</div>
+
+{% block content %}
+{% endblock %}
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+

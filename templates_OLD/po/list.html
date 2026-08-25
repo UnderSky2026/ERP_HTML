@@ -1,0 +1,32 @@
+﻿{% extends "_base.html" %}
+{% set title = "PO一覧" %}
+
+{% block content %}
+
+<h2>PO一覧</h2>
+
+<table border="1" cellpadding="6">
+<tr>
+<th>PO番号</th>
+<th>部品</th>
+<th>数量</th>
+<th>操作</th>
+</tr>
+
+{% for r in rows %}
+<tr>
+<td>{{ r.po_no }}</td>
+<td>{{ r.part_id }}</td>
+<td>{{ r.qty }}</td>
+<td>
+<a href="/receipt/create?po_no={{ r.po_no }}">入荷</a>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+
+
+{% endblock %}
+

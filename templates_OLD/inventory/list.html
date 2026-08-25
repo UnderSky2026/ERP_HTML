@@ -1,0 +1,36 @@
+﻿{% extends "_base.html" %}
+
+{% block content %}
+
+<h2>在庫一覧</h2>
+
+<div class="toolbar">
+  <form method="get" style="display:inline;">
+    品番:
+    <input type="text" name="part_id" value="{{ request.args.get('part_id','') }}">
+    
+    ロット:
+    <input type="text" name="lot_no" value="{{ request.args.get('lot_no','') }}">
+
+    <button type="submit">検索</button>
+    <a href="/inventory/list">クリア</a>
+  </form>
+</div>
+
+<table>
+  <tr>
+    <th>品番</th>
+    <th>ロット</th>
+    <th>数量</th>
+  </tr>
+
+  {% for r in rows %}
+  <tr>
+    <td>{{ r[0] }}</td>
+    <td>{{ r[1] }}</td>
+    <td>{{ r[2] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

@@ -1,9 +1,11 @@
-﻿from flask import Blueprint, render_template, request, redirect
+﻿from flask import Blueprint, render_template, request, redirect, url_for
 import sqlite3
 import configparser
 from pathlib import Path
 import os
 from datetime import datetime
+import json
+import openpyxl
 
 bp_prototype = Blueprint("prototype", __name__, url_prefix="/prototype")
 
@@ -195,4 +197,96 @@ def view():
         "prototype/view.html",
         rows=rows,
         prototype=prototype
+    )
+
+
+# ----------------------------
+# 試作検査情報（Excel解析・マッピング機能）
+# ----------------------------
+@bp_prototype.route("/inspection", methods=["GET", "POST"])
+def inspection_view():
+    prototype_no = request.args.get("prototype_no") or request.form.get("prototype_no")
+    if not prototype_no:
+        return redirect(url_for("prototype.list_view"))
+
+    headers = []
+    file_data_json = ""
+    message = None
+
+    conn = get_conn()
+
+    # ① Excelファイルのアップロードと解析
+    if request.method == "POST" and request.form.get("action") == "upload":
+        file = request.files.get("excel_file")
+        if file and file.filename.endswith((".xlsx", ".xls")):
+            wb = openpyxl.load_workbook(file, data_only=True)
+            sheet = wb.active
+            rows = list(sheet.iter_rows(values_only=True))
+            if rows:
+                headers = [str(c) if c is not None else f"列{i+1}" for i, c in enumerate(rows[0])]
+                data_rows = []
+                for r in rows[1:]:
+                    data_rows.append([str(c) if c is not None else "" for c in r])
+                file_data_json = json.dumps(data_rows, ensure_ascii=False)
+                message = "Excelファイルの読み込みが完了しました。項目の紐付けを指定してください。"
+
+    # ② マッピングデータインポート（重複データはスキップ）
+    if request.method == "POST" and request.form.get("action") == "import":
+        data_rows = json.loads(request.form.get("file_data_json", "[]"))
+        m_date_idx = request.form.get("map_inspection_date")
+        m_name_idx = request.form.get("map_item_name")
+        m_val_idx = request.form.get("map_val_text")
+        m_unit_idx = request.form.get("map_unit")
+        m_judge_idx = request.form.get("map_judge")
+
+        inserted_count = 0
+        skipped_count = 0
+
+        for r in data_rows:
+            item_name = r[int(m_name_idx)] if m_name_idx != "" and int(m_name_idx) < len(r) else ""
+            if not item_name.strip():
+                continue
+
+            insp_date = r[int(m_date_idx)] if m_date_idx != "" and int(m_date_idx) < len(r) else ""
+            val_text = r[int(m_val_idx)] if m_val_idx != "" and int(m_val_idx) < len(r) else ""
+            unit = r[int(m_unit_idx)] if m_unit_idx != "" and int(m_unit_idx) < len(r) else ""
+            judge = r[int(m_judge_idx)] if m_judge_idx != "" and int(m_judge_idx) < len(r) else ""
+
+            # 既存データとの比較（変化・重複チェック）
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT COUNT(*) FROM t_prototype_inspection
+                WHERE prototype_no = ? AND item_name = ? AND val_text = ? AND (inspection_date = ? OR inspection_date IS NULL)
+            """, (prototype_no, item_name, val_text, insp_date))
+            
+            if cur.fetchone()[0] == 0:
+                conn.execute("""
+                    INSERT INTO t_prototype_inspection (prototype_no, inspection_date, item_name, val_text, unit, judge)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                """, (prototype_no, insp_date, item_name, val_text, unit, judge))
+                inserted_count += 1
+            else:
+                skipped_count += 1
+
+        conn.commit()
+        message = f"インポート処理完了: 新規追加 {inserted_count} 件 / 重複スキップ {skipped_count} 件"
+
+    # 登録済みデータの取得
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT inspection_date, item_name, val_text, unit, judge, created_at
+        FROM t_prototype_inspection
+        WHERE prototype_no = ?
+        ORDER BY id DESC
+    """, (prototype_no,))
+    inspections = [dict(row) for row in cur.fetchall()]
+    conn.close()
+
+    return render_template(
+        "prototype/inspection.html",
+        prototype_no=prototype_no,
+        inspections=inspections,
+        headers=headers,
+        file_data_json=file_data_json,
+        message=message
     )
